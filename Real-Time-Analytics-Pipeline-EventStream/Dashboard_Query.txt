@@ -1,0 +1,65 @@
+### Tile 1: Top 10 Highest Rated Cuisines (Bar Chart)
+**Purpose:** A live leaderboard of the most well-reviewed food categories.
+**KQL Query:**
+```kusto
+RecipesMV
+| summarize arg_max(LastUpdated, *) by cuisine
+| project cuisine, AvgRating = todouble(AvgRating)
+| top 10 by AvgRating desc
+| render barchart
+
+
+
+
+### Tile 2: Live System Traffic (Time Chart)
+**Purpose:** Monitors the health and volume of your incoming data stream.
+**KQL Query:**
+```kusto
+RecipesMV
+| summarize UpdateCount = count() by bin(todatetime(LastUpdated), 1m)
+| render timechart
+
+
+
+### Tile 3: Prep vs. Cook Time for Popular Cuisines (Stacked Column)
+**Purpose:** Shows which cuisines require more active work (Prep) versus passive waiting (Cook).
+**KQL Query:**
+```kusto
+RecipesMV
+| summarize arg_max(LastUpdated, *) by cuisine
+| where toint(TotalRecipes) > 50
+| top 15 by toint(TotalRecipes) desc
+| project cuisine, AvgPrepTime = todouble(AvgPrepTime), AvgCookTime = todouble(AvgCookTime)
+| render columnchart kind=stacked
+
+
+### Tile 5: The "Quick & Good" Matrix (Scatter Plot)
+**Purpose:** Helps users find cuisines that take very little time to make but have high ratings.
+**KQL Query:**
+```kusto
+RecipesMV
+| summarize arg_max(LastUpdated, *) by cuisine
+| project 
+    cuisine, 
+    AvgTotalTime = todouble(AvgTotalTime), 
+    AvgRating = todouble(AvgRating), 
+    TotalRecipes = toint(TotalRecipes)
+| where isnotnull(AvgTotalTime) and isnotnull(AvgRating)
+| render scatterchart 
+
+
+### Tile 6: Nutritional Macro Breakdown by Region (Clustered Column)
+**Purpose:** Compares the average Proteins, Carbs, and Fats across different continents.
+**KQL Query:**
+```kusto
+RecipesMV
+| summarize arg_max(LastUpdated, *) by Country_State
+| summarize 
+    AvgCarbs = avg(todouble(AvgCarbs)), 
+    AvgProtein = avg(todouble(AvgProtein)), 
+    AvgFat = avg(todouble(AvgFat)) 
+  by Contient
+| render columnchart 
+
+
+

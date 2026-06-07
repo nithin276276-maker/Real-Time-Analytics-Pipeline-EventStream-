@@ -1,0 +1,154 @@
+.create-or-alter function with (folder="Flattening")
+FlattenRecipes()
+{
+    raw_layer
+    | extend 
+        ingredients_parsed = todynamic(ingredients),
+        instructions_parsed = todynamic(instructions),
+        nutrients_parsed = todynamic(nutrients)
+    | extend
+        Contient = tostring(Contient),
+        Country_State = tostring(Country_State),
+        cuisine = tostring(cuisine),
+        title = tostring('title'),
+        URL = tostring(URL),
+        rating = todouble(rating),
+        total_time = toint(total_time),
+        prep_time = toint(prep_time),
+        cook_time = toint(cook_time),
+        description = tostring(description),
+        serves = tostring(serves),
+        ingredients = iff(
+            isnotempty(ingredients_parsed),
+            strcat_array(ingredients_parsed, " | "),
+            ""
+        ),
+        instructions = iff(
+            isnotempty(instructions_parsed),
+            strcat_array(instructions_parsed, " | "),
+            ""
+        ),
+        nutrients_calories = tostring(nutrients_parsed.calories),
+        nutrients_carbohydrateContent = tostring(nutrients_parsed.carbohydrateContent),
+        nutrients_cholesterolContent = tostring(nutrients_parsed.cholesterolContent),
+        nutrients_fiberContent = tostring(nutrients_parsed.fiberContent),
+        nutrients_proteinContent = tostring(nutrients_parsed.proteinContent),
+        nutrients_saturatedFatContent = tostring(nutrients_parsed.saturatedFatContent),
+        nutrients_sodiumContent = tostring(nutrients_parsed.sodiumContent),
+        nutrients_sugarContent = tostring(nutrients_parsed.sugarContent),
+        nutrients_fatContent = tostring(nutrients_parsed.fatContent),
+        nutrients_unsaturatedFatContent = tostring(nutrients_parsed.unsaturatedFatContent)
+    | project
+        Contient,
+        Country_State,
+        cuisine,
+        ['title'],
+        URL,
+        rating,
+        total_time,
+        prep_time,
+        cook_time,
+        description,
+        ingredients,
+        instructions,
+        serves,
+        nutrients_calories,
+        nutrients_carbohydrateContent,
+        nutrients_cholesterolContent,
+        nutrients_fiberContent,
+        nutrients_proteinContent,
+        nutrients_saturatedFatContent,
+        nutrients_sodiumContent,
+        nutrients_sugarContent,
+        nutrients_fatContent,
+        nutrients_unsaturatedFatContent
+}
+
+raw_layer
+| take 5
+
+.create table recipes_table
+(
+    Contient:string,
+    Country_State:string,
+    cuisine:string,
+    title:string,
+    URL:string,
+    rating:real,
+    total_time:int,
+    prep_time:int,
+    cook_time:int,
+    description:string,
+    ingredients:string,
+    instructions:string,
+    serves:string,
+    nutrients_calories:string,
+    nutrients_carbohydrateContent:string,
+    nutrients_cholesterolContent:string,
+    nutrients_fiberContent:string,
+    nutrients_proteinContent:string,
+    nutrients_saturatedFatContent:string,
+    nutrients_sodiumContent:string,
+    nutrients_sugarContent:string,
+    nutrients_fatContent:string,
+    nutrients_unsaturatedFatContent:string
+)
+
+.set-or-append recipe_table <|
+FlattenRecipes()
+
+recipe_table
+| take 50
+
+raw_layer
+| take 5
+
+.alter table recipe_table policy update
+@'[
+  {
+    "IsEnabled": true,
+    "Source": "raw_layer",
+    "Query": "FlattenRecipes()",
+    "IsTransactional": true,
+    "PropagateIngestionProperties": false
+  }
+]'
+
+.alter table recipe_table policy update '[{"IsEnabled":true,"Source":"raw_layer","Query":"FlattenRecipes()","IsTransactional":true,"PropagateIngestionProperties":false}]'
+
+recipe_table
+| take 5
+
+raw_layer
+| take 5
+
+.create materialized-view recipes_mv on table recipe_table
+{
+    recipe_table
+    | summarize TotalRecipes = count() by cuisine
+}
+
+recipe_table
+| getschema
+
+
+.create materialized-view with (backfill=true) RecipesMV on table recipe_table
+{
+    recipe_table
+    | summarize
+        TotalRecipes = count(),
+        AvgRating = avg(rating),
+        AvgPrepTime = avg(toreal(prep_time)),
+        AvgCookTime = avg(toreal(cook_time)),
+        AvgTotalTime = avg(toreal(total_time)),
+        AvgCalories = avg(toreal(extract(@"(\d+\.?\d*)", 1, nutrients_calories))),
+        AvgProtein = avg(toreal(extract(@"(\d+\.?\d*)", 1, nutrients_proteinContent))),
+        AvgCarbs = avg(toreal(extract(@"(\d+\.?\d*)", 1, nutrients_carbohydrateContent))),
+        AvgFat = avg(toreal(extract(@"(\d+\.?\d*)", 1, nutrients_fatContent))),
+        AvgSodium = avg(toreal(extract(@"(\d+\.?\d*)", 1, nutrients_sodiumContent))),
+        LastUpdated = max(ingestion_time())
+      by Contient, Country_State, cuisine
+}
+
+RecipesMV
+| take 5

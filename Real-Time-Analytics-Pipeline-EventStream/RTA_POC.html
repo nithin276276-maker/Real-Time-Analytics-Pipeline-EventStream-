@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Microsoft Fabric Real-Time Analytics Pipeline</title>
+  <meta name="description" content="Professional documentation for Microsoft Fabric RTA Pipeline">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    :root {
+      --bg: #0a0e1a;
+      --surface: #111827;
+      --card: #1a2236;
+      --border: #2a3454;
+      --primary: #6366f1;
+      --pl: #818cf8;
+      --accent: #06b6d4;
+      --green: #10b981;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --text: #e2e8f0;
+      --tm: #94a3b8;
+      --td: #64748b;
+      --grad: linear-gradient(135deg, #6366f1, #06b6d4)
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg)
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 4px
+    }
+
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: rgba(10, 14, 26, .92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      z-index: 1000;
+      padding: 0 2rem
+    }
+
+    .ni {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px
+    }
+
+    .nb {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .nb i {
+      -webkit-text-fill-color: #6366f1;
+      font-size: 1.3rem
+    }
+
+    .nl {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap
+    }
+
+    .nl a {
+      color: var(--tm);
+      text-decoration: none;
+      font-size: .8rem;
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: .3s
+    }
+
+    .nl a:hover {
+      color: #fff;
+      background: rgba(99, 102, 241, .15)
+    }
+
+    .ham {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 1.4rem;
+      cursor: pointer
+    }
+
+    .hero {
+      padding: 140px 2rem 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at center, rgba(99, 102, 241, .08) 0%, transparent 70%);
+      animation: pulse 8s ease-in-out infinite
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: .6
+      }
+
+      50% {
+        transform: scale(1.1);
+        opacity: 1
+      }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(99, 102, 241, .12);
+      border: 1px solid rgba(99, 102, 241, .3);
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-size: .82rem;
+      color: var(--pl);
+      margin-bottom: 24px
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #fff 0%, #818cf8 50%, #06b6d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .hero p {
+      max-width: 700px;
+      margin: 0 auto;
+      color: var(--tm);
+      font-size: 1.05rem
+    }
+
+    .con {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem
+    }
+
+    section {
+      padding: 80px 0
+    }
+
+    .sl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(99, 102, 241, .1);
+      border: 1px solid rgba(99, 102, 241, .2);
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--pl);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 16px
+    }
+
+    .st {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 700;
+      margin-bottom: 12px
+    }
+
+    .sd {
+      color: var(--tm);
+      max-width: 650px;
+      margin-bottom: 40px
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: .3s
+    }
+
+    .card:hover {
+      border-color: var(--primary);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(99, 102, 241, .1)
+    }
+
+    .g2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px
+    }
+
+    .g3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px
+    }
+
+    .g4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px
+    }
+
+    .ib {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      margin-bottom: 16px
+    }
+
+    .cb {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 20px 0
+    }
+
+    .ch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, .03);
+      border-bottom: 1px solid var(--border);
+      font-size: .8rem;
+      color: var(--tm)
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px
+    }
+
+    .dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%
+    }
+
+    .dots span:nth-child(1) {
+      background: #ef4444
+    }
+
+    .dots span:nth-child(2) {
+      background: #f59e0b
+    }
+
+    .dots span:nth-child(3) {
+      background: #10b981
+    }
+
+    pre {
+      padding: 20px;
+      overflow-x: auto;
+      font-size: .85rem;
+      line-height: 1.8;
+      font-family: 'Fira Code', monospace
+    }
+
+    pre code {
+      color: #e2e8f0
+    }
+
+    .kw {
+      color: #c084fc
+    }
+
+    .fn {
+      color: #67e8f9
+    }
+
+    .str {
+      color: #86efac
+    }
+
+    .cm {
+      color: #64748b
+    }
+
+    .num {
+      color: #fbbf24
+    }
+
+    .op {
+      color: #f472b6
+    }
+
+    .af {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      padding: 20px 0
+    }
+
+    .an {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 32px;
+      text-align: center;
+      min-width: 280px;
+      transition: .3s
+    }
+
+    .an:hover {
+      border-color: var(--primary);
+      box-shadow: 0 8px 30px rgba(99, 102, 241, .15)
+    }
+
+    .an h4 {
+      font-size: .95rem;
+      font-weight: 600
+    }
+
+    .an p {
+      font-size: .75rem;
+      color: var(--tm)
+    }
+
+    .aa {
+      color: var(--primary);
+      font-size: 1.5rem;
+      padding: 6px 0;
+      animation: bounce 2s infinite
+    }
+
+    @keyframes bounce {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(4px)
+      }
+    }
+
+    .step {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      margin-bottom: 24px
+    }
+
+    .sn {
+      min-width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: .9rem;
+      flex-shrink: 0
+    }
+
+    .sc h4 {
+      font-weight: 600;
+      margin-bottom: 4px
+    }
+
+    .sc p {
+      color: var(--tm);
+      font-size: .9rem
+    }
+
+    .bc {
+      text-align: center;
+      padding: 24px
+    }
+
+    .bc i {
+      font-size: 2rem;
+      margin-bottom: 14px;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .img-box {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 24px 0
+    }
+
+    .img-box img {
+      width: 100%;
+      display: block
+    }
+
+    .img-cap {
+      text-align: center;
+      padding: 10px;
+      font-size: .8rem;
+      color: var(--tm);
+      background: rgba(0, 0, 0, .3)
+    }
+
+    .ti {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 14px
+    }
+
+    .ti i {
+      color: var(--orange);
+      font-size: 1.2rem;
+      margin-top: 3px;
+      flex-shrink: 0
+    }
+
+    .ti h4 {
+      font-weight: 600;
+      font-size: .95rem;
+      margin-bottom: 4px
+    }
+
+    .ti p {
+      color: var(--tm);
+      font-size: .85rem
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--td);
+      font-size: .85rem
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: .72rem;
+      font-weight: 500;
+      background: rgba(99, 102, 241, .12);
+      color: var(--pl);
+      margin: 2px
+    }
+
+    .alt {
+      background: rgba(17, 24, 39, .5)
+    }
+
+    @media(max-width:768px) {
+      .nl {
+        display: none;
+        position: absolute;
+        top: 64px;
+        left: 0;
+        width: 100%;
+        background: var(--surface);
+        flex-direction: column;
+        padding: 16px;
+        border-bottom: 1px solid var(--border)
+      }
+
+      .nl.active {
+        display: flex
+      }
+
+      .ham {
+        display: block
+      }
+
+      .hero {
+        padding: 110px 1rem 50px
+      }
+
+      .hero h1 {
+        font-size: 1.8rem
+      }
+
+      section {
+        padding: 50px 0
+      }
+
+      .an {
+        min-width: auto;
+        width: 90%
+      }
+
+      .g2,
+      .g3,
+      .g4 {
+        grid-template-columns: 1fr
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav>
+    <div class="ni">
+      <div class="nb"><i class="fas fa-bolt"></i> RTA Pipeline Docs</div>
+      <button class="ham" onclick="document.querySelector('.nl').classList.toggle('active')"><i
+          class="fas fa-bars"></i></button>
+      <div class="nl">
+        <a href="#overview">Overview</a><a href="#arch">Architecture</a><a href="#tech">Technologies</a>
+        <a href="#es">Eventstream</a><a href="#activators">Activators</a><a href="#raw">Raw Table</a><a
+          href="#transform">Transform</a>
+        <a href="#mv">Views</a><a href="#pbi">Power BI</a><a href="#dash">Dashboard</a>
+        <a href="#bp">Best Practices</a><a href="#ts">Troubleshooting</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="con">
+      <div class="badge"><i class="fas fa-circle" style="font-size:6px;color:#10b981"></i> Live Documentation</div>
+      <h1>Microsoft Fabric Real-Time Analytics Pipeline</h1>
+      <p>End-to-end streaming analytics using Eventstream, KQL Database, Materialized Views &amp; Power BI — from raw
+        ingestion to interactive dashboards.</p>
+    </div>
+  </section>
+
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <div class="con">
+      <span class="sl"><i class="fas fa-info-circle"></i> Overview</span>
+      <h2 class="st">Project Overview</h2>
+      <p class="sd">A complete real-time analytics pipeline on Microsoft Fabric, streaming US recipe data through Azure
+        Event Hub into KQL databases with materialized views powering live Power BI dashboards.</p>
+      <div class="g2">
+        <div class="card">
+          <div class="ib" style="background:rgba(99,102,241,.15);color:#818cf8"><i class="fas fa-bullseye"></i></div>
+          <h3 style="margin-bottom:10px">Project Objective</h3>
+          <p style="color:var(--tm);font-size:.9rem">Build a production-grade real-time data pipeline that ingests
+            streaming recipe data from a Python producer script, processes it through Microsoft Fabric Eventstream,
+            stores it in a KQL Database, applies transformations using KQL functions, creates materialized views for
+            optimized querying, and visualizes insights through Power BI real-time dashboards.</p>
+        </div>
+        <div class="card">
+          <div class="ib" style="background:rgba(6,182,212,.15);color:#06b6d4"><i class="fas fa-clock"></i></div>
+          <h3 style="margin-bottom:10px">What is Real-Time Analytics?</h3>
+          <p style="color:var(--tm);font-size:.9rem">Real-Time Analytics (RTA) in Microsoft Fabric is a fully managed
+            service for analyzing high-volume streaming data with sub-second latency. It receives thousands of events
+            per second, stores them efficiently, and lets you query them instantly &mdash; perfect for monitoring
+            dashboards, IoT analytics, and live reporting.</p>
+        </div>
+      </div>
+      <div class="img-box" style="margin-top:30px">
+        <img src="Screenshot (83).png" alt="Fabric Workspace Overview">
+        <div class="img-cap"><i class="fas fa-image" style="margin-right:6px"></i>Microsoft Fabric Workspace (RTA_POC) —
+          showing all pipeline components</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section id="arch" class="alt">
+    <div class="con">
+      <span class="sl"><i class="fas fa-project-diagram"></i> Architecture</span>
+      <h2 class="st">Pipeline Architecture Flow</h2>
+      <p class="sd">Data flows from source through multiple processing stages to final dashboard visualization.</p>
+      <div class="img-box"><img src="Architecture.png" alt="Architecture Diagram">
+        <div class="img-cap"><i class="fas fa-sitemap" style="margin-right:6px"></i>End-to-End Architecture: Python
+          &rarr; Event Hub &rarr; Eventstream &rarr; KQL DB &rarr; MV &rarr; Power BI</div>
+      </div>
+      <div class="af" style="margin-top:30px">
+        <div class="an">
+          <div style="font-size:1.5rem">&#x1F40D;</div>
+          <h4>Python Producer Script</h4>
+          <p>ingest_to_EventHub.py sends US_recipes.json data</p>
+        </div>
+        <div class="aa"><i class="fas fa-arrow-down"></i></div>
+        <div class="an">
+          <div style="font-size:1.5rem">&#x1F4E1;</div>
+          <h4>Azure Event Hub</h4>
+          <p>Real-time event ingestion endpoint</p>
+        </div>
+        <div class="aa"><i class="fas fa-arrow-down"></i></div>
+        <div class="an" style="border-color:var(--accent)">
+          <div style="font-size:1.5rem">&#x26A1;</div>
+          <h4>Fabric Eventstream</h4>
+          <p>RTA_Event_Stream &mdash; streaming orchestration</p>
+        </div>
+        <div class="aa"><i class="fas fa-arrow-down"></i></div>
+        <div class="an">
+          <div style="font-size:1.5rem">&#x1F5C4;</div>
+          <h4>KQL Database Raw Table</h4>
+          <p>raw_layer &mdash; unprocessed JSON events</p>
+        </div>
+        <div class="aa"><i class="fas fa-arrow-down"></i></div>
+        <div class="an">
+          <div style="font-size:1.5rem">&#x2699;</div>
+          <h4>KQL Transformation Function</h4>
+          <p>FlattenRecipes() &mdash; data cleaning &amp; flattening</p>
+        </div>
+        <div class="aa"><i class="fas fa-arrow-down"></i></div>
+        <div class="an">
+          <div style="font-size:1.5rem">&#x1F4CA;</div>
+          <h4>Processed Table (recipe_table)</h4>
+          <p>Structured, query-ready data</p>
+        </div>
+        <div class="aa"><i class="fas fa-arrow-down"></i></div>
+        <div class="an" style="border-color:var(--green)">
+          <div style="font-size:1.5rem">&#x1F52E;</div>
+          <h4>Materialized View (RecipesMV)</h4>
+          <p>Pre-aggregated analytics</p>
+        </div>
+        <div class="aa"><i class="fas fa-arrow-down"></i></div>
+        <div class="an" style="border-color:var(--orange)">
+          <div style="font-size:1.5rem">&#x1F4C8;</div>
+          <h4>Power BI Dashboard</h4>
+          <p>NewRTDashboard_1 &mdash; live interactive visuals</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TECHNOLOGIES -->
+  <section id="tech">
+    <div class="con">
+      <span class="sl"><i class="fas fa-cubes"></i> Stack</span>
+      <h2 class="st">Technologies Used</h2>
+      <p class="sd">Key technologies powering this real-time analytics pipeline.</p>
+      <div class="g3">
+        <div class="card" style="text-align:center">
+          <div class="ib" style="background:rgba(99,102,241,.15);color:#818cf8;margin:0 auto 16px"><i
+              class="fas fa-th-large"></i></div>
+          <h4>Microsoft Fabric</h4>
+          <p style="color:var(--tm);font-size:.85rem;margin-top:8px">Unified analytics platform integrating data
+            engineering, warehousing, and real-time analytics.</p>
+        </div>
+        <div class="card" style="text-align:center">
+          <div class="ib" style="background:rgba(6,182,212,.15);color:#06b6d4;margin:0 auto 16px"><i
+              class="fas fa-stream"></i></div>
+          <h4>Eventstream</h4>
+          <p style="color:var(--tm);font-size:.85rem;margin-top:8px">No-code streaming ingestion capturing,
+            transforming, and routing real-time events.</p>
+        </div>
+        <div class="card" style="text-align:center">
+          <div class="ib" style="background:rgba(139,92,246,.15);color:#a78bfa;margin:0 auto 16px"><i
+              class="fas fa-database"></i></div>
+          <h4>KQL Database</h4>
+          <p style="color:var(--tm);font-size:.85rem;margin-top:8px">High-performance analytical database optimized for
+            streaming data with KQL support.</p>
+        </div>
+        <div class="card" style="text-align:center">
+          <div class="ib" style="background:rgba(16,185,129,.15);color:#10b981;margin:0 auto 16px"><i
+              class="fas fa-layer-group"></i></div>
+          <h4>Materialized Views</h4>
+          <p style="color:var(--tm);font-size:.85rem;margin-top:8px">Pre-computed aggregations improving dashboard query
+            performance dramatically.</p>
+        </div>
+        <div class="card" style="text-align:center">
+          <div class="ib" style="background:rgba(245,158,11,.15);color:#f59e0b;margin:0 auto 16px"><i
+              class="fas fa-chart-bar"></i></div>
+          <h4>Power BI</h4>
+          <p style="color:var(--tm);font-size:.85rem;margin-top:8px">Industry-leading BI tool for interactive real-time
+            dashboards and reports.</p>
+        </div>
+        <div class="card" style="text-align:center">
+          <div class="ib" style="background:rgba(239,68,68,.15);color:#ef4444;margin:0 auto 16px"><i
+              class="fas fa-satellite-dish"></i></div>
+          <h4>Azure Event Hub</h4>
+          <p style="color:var(--tm);font-size:.85rem;margin-top:8px">Big data streaming service receiving millions of
+            events per second.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVENTSTREAM -->
+  <section id="es" class="alt">
+    <div class="con">
+      <span class="sl"><i class="fas fa-cog"></i> Setup</span>
+      <h2 class="st">Eventstream Setup</h2>
+      <p class="sd">How the streaming pipeline is configured in Microsoft Fabric.</p>
+      <div class="img-box"><img src="Event stream.png" alt="Eventstream Flow Diagram">
+        <div class="img-cap"><i class="fas fa-stream" style="margin-right:6px"></i>Microsoft Fabric Eventstream Flow
+          Diagram &mdash; Source to Destination pipeline</div>
+      </div>
+      <div class="g2" style="margin-top:30px">
+        <div>
+          <div class="step">
+            <div class="sn">1</div>
+            <div class="sc">
+              <h4>Create Eventstream</h4>
+              <p>In Fabric workspace (RTA_POC), create a new Eventstream named <strong>RTA_Event_Stream</strong></p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="sn">2</div>
+            <div class="sc">
+              <h4>Configure Custom Endpoint Source</h4>
+              <p>Add a Custom Endpoint source providing the Event Hub-compatible connection string for Python</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="sn">3</div>
+            <div class="sc">
+              <h4>Add Eventhouse Destination</h4>
+              <p>Connect the stream to KQL Database (RTA_EH) and map to <strong>raw_layer</strong> table with JSON
+                format</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="sn">4</div>
+            <div class="sc">
+              <h4>Activate &amp; Verify</h4>
+              <p>Activate the pipeline, run the Python script, and verify data in the Data Preview tab</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="img-box" style="margin-top:0"><img src="Screenshot (85).png" alt="Eventstream Source Details">
+            <div class="img-cap"><i class="fas fa-plug" style="margin-right:6px"></i>CustomEndpoint_Source &mdash; Event
+              Hub protocol, Active status</div>
+          </div>
+          <div class="img-box"><img src="Screenshot (86).png" alt="Eventstream Destination Config">
+            <div class="img-cap"><i class="fas fa-database" style="margin-right:6px"></i>Eventhouse destination &mdash;
+              RTA_EH database, raw_layer table, JSON input</div>
+          </div>
+        </div>
+      </div>
+      <div class="img-box" style="margin-top:20px"><img src="Screenshot (84).png" alt="Eventstream Data Preview">
+        <div class="img-cap"><i class="fas fa-table" style="margin-right:6px"></i>Data Preview &mdash; Live recipe data
+          flowing: cuisine, title, rating, total_time columns visible</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTIVATORS -->
+  <section id="activators">
+    <div class="con">
+      <span class="sl"><i class="fas fa-bell"></i> Activators</span>
+      <h2 class="st">Activators in Eventstream</h2>
+      <p class="sd">Real-time alert rules configured in the RTA_Activator that monitor the event stream and trigger
+        automated actions when conditions are met.</p>
+
+      <div class="card" style="margin-bottom:24px">
+        <div class="ib" style="background:rgba(245,158,11,.15);color:#f59e0b"><i class="fas fa-satellite-dish"></i>
+        </div>
+        <h3 style="margin-bottom:10px">What are Activators?</h3>
+        <p style="color:var(--tm);font-size:.9rem">Activators in Microsoft Fabric are rule-based triggers attached to an
+          Eventstream. They continuously monitor incoming events against defined conditions and automatically fire
+          actions (such as sending emails or Teams messages) when thresholds are breached. This enables proactive,
+          real-time alerting without manual intervention.</p>
+      </div>
+
+      <div class="g2" style="margin-bottom:30px">
+        <div>
+          <h3 style="margin-bottom:20px"><i class="fas fa-list-ul"
+              style="color:var(--accent);margin-right:8px"></i>Alert Rules Configured</h3>
+          <div class="step">
+            <div class="sn">1</div>
+            <div class="sc">
+              <h4>Cook_time_Alert</h4>
+              <p>Triggers when <strong>cook_time &gt; 180</strong> minutes. Sends <strong>Email</strong> notifications
+                to Nithin Alleboyina and Aryan Rana. Captured <strong>238 rows</strong> that exceeded the cooking
+                threshold.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="sn">2</div>
+            <div class="sc">
+              <h4>High Rated Recipe Alert</h4>
+              <p>Triggers when <strong>rating &gt; 4.5</strong>. Sends <strong>Teams messages</strong> to Nithin
+                Alleboyina and Aryan Rana. Captured <strong>3,257 rows</strong> of highly-rated recipes.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="sn">3</div>
+            <div class="sc">
+              <h4>High_Protein_Alert</h4>
+              <p>Monitors recipes exceeding a high calorie threshold. Configured under the same RTA_Activator ruleset
+                for nutritional anomaly detection.</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <h4 style="margin-bottom:16px"><i class="fas fa-cogs"
+                style="color:var(--accent);margin-right:8px"></i>Activator Configuration</h4>
+            <ul style="color:var(--tm);font-size:.88rem;padding-left:20px;list-style:none">
+              <li style="margin-bottom:8px"><i class="fas fa-check-circle"
+                  style="color:var(--green);margin-right:8px"></i><strong>Monitor Event:</strong>
+                RTA_Event_Stream-stream event</li>
+              <li style="margin-bottom:8px"><i class="fas fa-check-circle"
+                  style="color:var(--green);margin-right:8px"></i><strong>Status:</strong> Running with Auto-refresh On
+              </li>
+              <li style="margin-bottom:8px"><i class="fas fa-check-circle"
+                  style="color:var(--green);margin-right:8px"></i><strong>Time Window:</strong> Last 24 hours monitoring
+              </li>
+              <li style="margin-bottom:8px"><i class="fas fa-check-circle"
+                  style="color:var(--green);margin-right:8px"></i><strong>Action Types:</strong> Email &amp; Teams
+                messages</li>
+              <li><i class="fas fa-check-circle"
+                  style="color:var(--green);margin-right:8px"></i><strong>Recipients:</strong> Nithin Alleboyina, Aryan
+                Rana</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="img-box" style="margin:0"><img src="Screenshot (102).png" alt="Cook_time_Alert Activator Rule">
+          <div class="img-cap"><i class="fas fa-bell" style="margin-right:6px"></i>Cook_time_Alert &mdash; cook_time
+            &gt; 180, Email action, 238 triggered rows</div>
+        </div>
+        <div class="img-box" style="margin:0"><img src="Screenshot (103).png"
+            alt="High Rated Recipe Alert Activator Rule">
+          <div class="img-cap"><i class="fas fa-bell" style="margin-right:6px"></i>High Rated Recipe Alert &mdash;
+            rating &gt; 4.5, Teams message action, 3,257 triggered rows</div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:40px;margin-bottom:20px">Benefits of Activators</h3>
+      <div class="g4">
+        <div class="card bc"><i class="fas fa-bell"></i>
+          <h4>Proactive Alerts</h4>
+          <p style="color:var(--tm);font-size:.82rem;margin-top:6px">Get notified instantly when data anomalies or
+            thresholds are detected.</p>
+        </div>
+        <div class="card bc"><i class="fas fa-robot"></i>
+          <h4>Zero Manual Work</h4>
+          <p style="color:var(--tm);font-size:.82rem;margin-top:6px">Rules run continuously &mdash; no need to manually
+            monitor the stream.</p>
+        </div>
+        <div class="card bc"><i class="fas fa-users"></i>
+          <h4>Team Collaboration</h4>
+          <p style="color:var(--tm);font-size:.82rem;margin-top:6px">Route alerts to multiple recipients via Email or
+            Teams channels.</p>
+        </div>
+        <div class="card bc"><i class="fas fa-sliders-h"></i>
+          <h4>Flexible Conditions</h4>
+          <p style="color:var(--tm);font-size:.82rem;margin-top:6px">Define custom rules on any column with configurable
+            thresholds.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PYTHON SCRIPT -->
+  <section id="python">
+    <div class="con">
+      <span class="sl"><i class="fab fa-python"></i> Producer</span>
+      <h2 class="st">Python Ingestion Script</h2>
+      <p class="sd">The Python producer reads US_recipes.json and streams events to Azure Event Hub.</p>
+      <div class="cb">
+        <div class="ch">
+          <div class="dots"><span></span><span></span><span></span></div>ingest_to_EventHub.py
+        </div>
+        <pre><code><span class="kw">import</span> asyncio, json, logging, os, sys, time
+<span class="kw">from</span> azure.eventhub.aio <span class="kw">import</span> EventHubProducerClient
+<span class="kw">from</span> azure.eventhub <span class="kw">import</span> EventData
+
+<span class="cm"># Configuration</span>
+CONNECTION_STR = <span class="str">"Endpoint=sb://...servicebus.windows.net/;..."</span>
+RECIPES_FILE = <span class="str">r"c:\RTA_EventStream\US_recipes.json"</span>
+BATCH_SIZE = <span class="num">5</span>
+DELAY_SECONDS = <span class="num">0.1</span>
+
+<span class="kw">async def</span> <span class="fn">send_raw_events</span>(raw_events: list):
+    <span class="kw">async with</span> EventHubProducerClient.<span class="fn">from_connection_string</span>(
+        conn_str=CONNECTION_STR) <span class="kw">as</span> producer:
+        <span class="kw">for</span> batch_number, records <span class="kw">in</span> <span class="fn">enumerate</span>(
+            <span class="fn">chunked</span>(raw_events, BATCH_SIZE), start=<span class="num">1</span>):
+            event_batch = <span class="kw">await</span> producer.<span class="fn">create_batch</span>()
+            <span class="kw">for</span> record <span class="kw">in</span> records:
+                event_batch.<span class="fn">add</span>(<span class="fn">EventData</span>(json.<span class="fn">dumps</span>(record)))
+            <span class="kw">await</span> producer.<span class="fn">send_batch</span>(event_batch)
+            <span class="kw">await</span> asyncio.<span class="fn">sleep</span>(DELAY_SECONDS)
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    asyncio.<span class="fn">run</span>(<span class="fn">main</span>())</code></pre>
+      </div>
+      <div class="card" style="margin-top:20px">
+        <h4><i class="fas fa-file-code" style="color:var(--accent);margin-right:8px"></i>Source Data: US_recipes.json
+        </h4>
+        <p style="color:var(--tm);font-size:.88rem;margin-top:8px">Contains <strong>26,100+ US recipe records</strong>
+          with fields: cuisine, title, rating, prep_time, cook_time, ingredients, instructions, nutrients (calories,
+          protein, carbs, fat, sodium), and serving size.</p>
+        <div style="margin-top:12px"><span class="tag">17.6 MB</span><span class="tag">JSON</span><span
+            class="tag">26.1K Records</span><span class="tag">North America / US</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RAW TABLE -->
+  <section id="raw" class="alt">
+    <div class="con">
+      <span class="sl"><i class="fas fa-table"></i> Raw Layer</span>
+      <h2 class="st">Raw Table Creation</h2>
+      <p class="sd">The raw_layer table receives unprocessed JSON events directly from Eventstream.</p>
+      <div class="cb">
+        <div class="ch">
+          <div class="dots"><span></span><span></span><span></span></div>KQL &mdash; Verify Raw Data
+        </div>
+        <pre><code><span class="cm">// Raw table auto-created by Eventstream destination mapping</span>
+<span class="cm">// Receives raw JSON payloads from the Python producer</span>
+<span class="cm">// Each record contains nested fields: nutrients, ingredients, instructions</span>
+
+<span class="cm">// Verify data ingestion</span>
+<span class="fn">raw_layer</span>
+| <span class="kw">take</span> <span class="num">5</span></code></pre>
+      </div>
+      <div class="img-box"><img src="Screenshot (87).png" alt="KQL Database Overview">
+        <div class="img-cap"><i class="fas fa-database" style="margin-right:6px"></i>KQL Database (RTA_EH) &mdash; 26.1K
+          rows ingested, 33.2MB compressed, Tables: raw_layer, recipe_table, recipes_table</div>
+      </div>
+      <div class="card" style="margin-top:20px">
+        <h4><i class="fas fa-info-circle" style="color:var(--accent);margin-right:8px"></i>Key Details</h4>
+        <ul style="color:var(--tm);font-size:.88rem;margin-top:10px;padding-left:20px;list-style:none">
+          <li style="margin-bottom:6px"><i class="fas fa-check-circle"
+              style="color:var(--green);margin-right:8px"></i>Table auto-created when Eventstream destination is
+            configured</li>
+          <li style="margin-bottom:6px"><i class="fas fa-check-circle"
+              style="color:var(--green);margin-right:8px"></i>Stores raw JSON with nested objects (nutrients,
+            ingredients arrays)</li>
+          <li style="margin-bottom:6px"><i class="fas fa-check-circle"
+              style="color:var(--green);margin-right:8px"></i>Compressed size: 18.7 MB | 26,100+ rows ingested</li>
+          <li><i class="fas fa-check-circle" style="color:var(--green);margin-right:8px"></i>OneLake availability:
+            Enabled with 3/3 tables synced</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRANSFORMATION -->
+  <section id="transform">
+    <div class="con">
+      <span class="sl"><i class="fas fa-exchange-alt"></i> Transform</span>
+      <h2 class="st">Data Transformation</h2>
+      <p class="sd">KQL function FlattenRecipes() cleans, flattens, and structures the raw JSON data.</p>
+      <div class="cb">
+        <div class="ch">
+          <div class="dots"><span></span><span></span><span></span></div>KQL &mdash; FlattenRecipes() Function
+        </div>
+        <pre><code><span class="kw">.create-or-alter function</span> <span class="kw">with</span> (folder=<span class="str">"Flattening"</span>)
+<span class="fn">FlattenRecipes</span>()
+{
+    <span class="fn">raw_layer</span>
+    | <span class="kw">extend</span>
+        ingredients_parsed = <span class="fn">todynamic</span>(ingredients),
+        instructions_parsed = <span class="fn">todynamic</span>(instructions),
+        nutrients_parsed = <span class="fn">todynamic</span>(nutrients)
+    | <span class="kw">extend</span>
+        Contient = <span class="fn">tostring</span>(Contient),
+        Country_State = <span class="fn">tostring</span>(Country_State),
+        cuisine = <span class="fn">tostring</span>(cuisine),
+        title = <span class="fn">tostring</span>(<span class="str">'title'</span>),
+        rating = <span class="fn">todouble</span>(rating),
+        total_time = <span class="fn">toint</span>(total_time),
+        prep_time = <span class="fn">toint</span>(prep_time),
+        cook_time = <span class="fn">toint</span>(cook_time),
+        ingredients = <span class="fn">strcat_array</span>(ingredients_parsed, <span class="str">" | "</span>),
+        instructions = <span class="fn">strcat_array</span>(instructions_parsed, <span class="str">" | "</span>),
+        nutrients_calories = <span class="fn">tostring</span>(nutrients_parsed.<span class="op">calories</span>),
+        nutrients_proteinContent = <span class="fn">tostring</span>(nutrients_parsed.<span class="op">proteinContent</span>),
+        nutrients_carbohydrateContent = <span class="fn">tostring</span>(nutrients_parsed.<span class="op">carbohydrateContent</span>),
+        nutrients_fatContent = <span class="fn">tostring</span>(nutrients_parsed.<span class="op">fatContent</span>),
+        nutrients_sodiumContent = <span class="fn">tostring</span>(nutrients_parsed.<span class="op">sodiumContent</span>)
+    | <span class="kw">project</span> Contient, Country_State, cuisine, [<span class="str">'title'</span>], URL,
+        rating, total_time, prep_time, cook_time, description,
+        ingredients, instructions, serves,
+        nutrients_calories, nutrients_proteinContent,
+        nutrients_carbohydrateContent, nutrients_fatContent,
+        nutrients_sodiumContent
+}</code></pre>
+      </div>
+      <div class="cb">
+        <div class="ch">
+          <div class="dots"><span></span><span></span><span></span></div>KQL &mdash; Processed Table &amp; Update Policy
+        </div>
+        <pre><code><span class="cm">// Create the processed recipes table with flattened schema</span>
+<span class="kw">.create table</span> <span class="fn">recipes_table</span> (
+    Contient:<span class="str">string</span>, Country_State:<span class="str">string</span>, cuisine:<span class="str">string</span>,
+    title:<span class="str">string</span>, URL:<span class="str">string</span>, rating:<span class="str">real</span>,
+    total_time:<span class="str">int</span>, prep_time:<span class="str">int</span>, cook_time:<span class="str">int</span>,
+    description:<span class="str">string</span>, ingredients:<span class="str">string</span>,
+    instructions:<span class="str">string</span>, serves:<span class="str">string</span>,
+    nutrients_calories:<span class="str">string</span>, nutrients_proteinContent:<span class="str">string</span>
+)
+
+<span class="cm">// Backfill existing data from raw_layer</span>
+<span class="kw">.set-or-append</span> recipe_table &lt;| <span class="fn">FlattenRecipes</span>()
+
+<span class="cm">// Set update policy for automatic real-time transformation</span>
+<span class="kw">.alter table</span> recipe_table <span class="kw">policy update</span>
+@'[{
+  <span class="str">"IsEnabled"</span>: <span class="kw">true</span>,
+  <span class="str">"Source"</span>: <span class="str">"raw_layer"</span>,
+  <span class="str">"Query"</span>: <span class="str">"FlattenRecipes()"</span>,
+  <span class="str">"IsTransactional"</span>: <span class="kw">true</span>,
+  <span class="str">"PropagateIngestionProperties"</span>: <span class="kw">false</span>
+}]'</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- MATERIALIZED VIEWS -->
+  <section id="mv" class="alt">
+    <div class="con">
+      <span class="sl"><i class="fas fa-layer-group"></i> Materialized Views</span>
+      <h2 class="st">Materialized View Creation</h2>
+      <p class="sd">Pre-aggregated views powering the Power BI dashboard with optimal performance.</p>
+      <div class="cb">
+        <div class="ch">
+          <div class="dots"><span></span><span></span><span></span></div>KQL &mdash; Create RecipesMV Materialized View
+        </div>
+        <pre><code><span class="kw">.create materialized-view</span> <span class="kw">with</span> (backfill=<span class="kw">true</span>)
+<span class="fn">RecipesMV</span> <span class="kw">on table</span> recipe_table
+{
+    recipe_table
+    | <span class="kw">summarize</span>
+        TotalRecipes = <span class="fn">count</span>(),
+        AvgRating = <span class="fn">avg</span>(rating),
+        AvgPrepTime = <span class="fn">avg</span>(<span class="fn">toreal</span>(prep_time)),
+        AvgCookTime = <span class="fn">avg</span>(<span class="fn">toreal</span>(cook_time)),
+        AvgTotalTime = <span class="fn">avg</span>(<span class="fn">toreal</span>(total_time)),
+        AvgCalories = <span class="fn">avg</span>(<span class="fn">toreal</span>(<span class="fn">extract</span>(<span class="str">@"(\d+\.?\d*)"</span>, <span class="num">1</span>, nutrients_calories))),
+        AvgProtein = <span class="fn">avg</span>(<span class="fn">toreal</span>(<span class="fn">extract</span>(<span class="str">@"(\d+\.?\d*)"</span>, <span class="num">1</span>, nutrients_proteinContent))),
+        AvgCarbs = <span class="fn">avg</span>(<span class="fn">toreal</span>(<span class="fn">extract</span>(<span class="str">@"(\d+\.?\d*)"</span>, <span class="num">1</span>, nutrients_carbohydrateContent))),
+        AvgFat = <span class="fn">avg</span>(<span class="fn">toreal</span>(<span class="fn">extract</span>(<span class="str">@"(\d+\.?\d*)"</span>, <span class="num">1</span>, nutrients_fatContent))),
+        AvgSodium = <span class="fn">avg</span>(<span class="fn">toreal</span>(<span class="fn">extract</span>(<span class="str">@"(\d+\.?\d*)"</span>, <span class="num">1</span>, nutrients_sodiumContent))),
+        LastUpdated = <span class="fn">max</span>(<span class="fn">ingestion_time</span>())
+      <span class="kw">by</span> Contient, Country_State, cuisine
+}</code></pre>
+      </div>
+      <div class="img-box"><img src="Screenshot (88).png" alt="KQL DB with Materialized Views">
+        <div class="img-cap"><i class="fas fa-layer-group" style="margin-right:6px"></i>KQL Database showing RecipesMV
+          materialized view under Materialized views section</div>
+      </div>
+
+      <h3 style="margin-top:40px;margin-bottom:20px">Benefits of Materialized Views</h3>
+      <div class="g4">
+        <div class="card bc"><i class="fas fa-bolt"></i>
+          <h4>Faster Queries</h4>
+          <p style="color:var(--tm);font-size:.82rem;margin-top:6px">Pre-computed aggregations return results in
+            milliseconds.</p>
+        </div>
+        <div class="card bc"><i class="fas fa-tachometer-alt"></i>
+          <h4>Optimized Dashboards</h4>
+          <p style="color:var(--tm);font-size:.82rem;margin-top:6px">Power BI tiles refresh instantly from
+            pre-aggregated data.</p>
+        </div>
+        <div class="card bc"><i class="fas fa-microchip"></i>
+          <h4>Reduced Computation</h4>
+          <p style="color:var(--tm);font-size:.82rem;margin-top:6px">Aggregations run incrementally on new data only.
+          </p>
+        </div>
+        <div class="card bc"><i class="fas fa-chart-line"></i>
+          <h4>Better Performance</h4>
+          <p style="color:var(--tm);font-size:.82rem;margin-top:6px">Ideal for high-concurrency dashboards.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POWER BI -->
+  <section id="pbi">
+    <div class="con">
+      <span class="sl"><i class="fas fa-plug"></i> Connection</span>
+      <h2 class="st">Power BI Connection Steps</h2>
+      <p class="sd">Connect Power BI to the KQL Database to visualize materialized view data.</p>
+      <div class="g2">
+        <div>
+          <div class="step">
+            <div class="sn">1</div>
+            <div class="sc">
+              <h4>Open Power BI Desktop</h4>
+              <p>Launch Power BI Desktop or use Fabric's built-in Real-Time Dashboard</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="sn">2</div>
+            <div class="sc">
+              <h4>Get Data &rarr; Azure Data Explorer (Kusto)</h4>
+              <p>Select the Azure Data Explorer connector from the data source list</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="sn">3</div>
+            <div class="sc">
+              <h4>Copy Query URI from Fabric</h4>
+              <p>In KQL Database (RTA_EH), click "Copy URI" from database details panel</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="sn">4</div>
+            <div class="sc">
+              <h4>Connect Database &amp; Load MV</h4>
+              <p>Paste Query URI, select database, and load RecipesMV as data source</p>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h4 style="margin-bottom:16px"><i class="fas fa-lightbulb"
+              style="color:var(--orange);margin-right:8px"></i>Pro Tip: Real-Time Dashboard</h4>
+          <p style="color:var(--tm);font-size:.88rem;margin-bottom:12px">This project uses Fabric's built-in
+            <strong>Real-Time Dashboard</strong> (NewRTDashboard_1) which connects directly to the KQL Database without
+            needing Power BI Desktop &mdash; supporting continuous refresh and native KQL queries.</p>
+          <div><span class="tag">Workspace: RTA_POC</span><span class="tag">Database: RTA_EH</span><span
+              class="tag">Region: Central India</span><span class="tag">Refresh: Continuous</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dash" class="alt">
+    <div class="con">
+      <span class="sl"><i class="fas fa-chart-pie"></i> Dashboard</span>
+      <h2 class="st">Dashboard Tiles &amp; Queries</h2>
+      <p class="sd">The real-time dashboard consists of 6 interactive tiles powered by KQL queries on RecipesMV.</p>
+      <div class="img-box"><img src="Screenshot (89).png" alt="Dashboard Top">
+        <div class="img-cap"><i class="fas fa-chart-bar" style="margin-right:6px"></i>Dashboard &mdash; Top 10 Highest
+          Rated Cuisines, Prep vs Cook Time, Quick &amp; Good Matrix</div>
+      </div>
+      <div class="img-box"><img src="Screenshot (90).png" alt="Dashboard Bottom">
+        <div class="img-cap"><i class="fas fa-chart-area" style="margin-right:6px"></i>Dashboard &mdash; Prep vs Cook
+          Time Pie, KPI Cards, Live System Traffic, Nutritional Breakdown</div>
+      </div>
+
+      <h3 style="margin-top:40px;margin-bottom:20px">Dashboard KQL Queries</h3>
+
+      <div class="cb">
+        <div class="ch">
+          <div class="dots"><span></span><span></span><span></span></div>Tile 1: Top 10 Highest Rated Cuisines (Bar
+          Chart)
+        </div>
+        <pre><code><span class="cm">// Purpose: A live leaderboard of the most well-reviewed food categories</span>
+<span class="fn">RecipesMV</span>
+| <span class="kw">summarize</span> <span class="fn">arg_max</span>(LastUpdated, *) <span class="kw">by</span> cuisine
+| <span class="kw">project</span> cuisine, AvgRating = <span class="fn">todouble</span>(AvgRating)
+| <span class="kw">top</span> <span class="num">10</span> <span class="kw">by</span> AvgRating <span class="kw">desc</span>
+| <span class="kw">render</span> <span class="fn">barchart</span></code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="ch">
+          <div class="dots"><span></span><span></span><span></span></div>Tile 2: Live System Traffic (Time Chart)
+        </div>
+        <pre><code><span class="cm">// Purpose: Monitors the health and volume of incoming data stream</span>
+<span class="fn">RecipesMV</span>
+| <span class="kw">summarize</span> UpdateCount = <span class="fn">count</span>() <span class="kw">by</span> <span class="fn">bin</span>(<span class="fn">todatetime</span>(LastUpdated), <span class="num">1m</span>)
+| <span class="kw">render</span> <span class="fn">timechart</span></code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="ch">
+          <div class="dots"><span></span><span></span><span></span></div>Tile 3: Prep vs. Cook Time for Popular Cuisines
+          (Stacked Column)
+        </div>
+        <pre><code><span class="cm">// Purpose: Shows which cuisines need more active work (Prep) vs passive (Cook)</span>
+<span class="fn">RecipesMV</span>
+| <span class="kw">summarize</span> <span class="fn">arg_max</span>(LastUpdated, *) <span class="kw">by</span> cuisine
+| <span class="kw">where</span> <span class="fn">toint</span>(TotalRecipes) > <span class="num">50</span>
+| <span class="kw">top</span> <span class="num">15</span> <span class="kw">by</span> <span class="fn">toint</span>(TotalRecipes) <span class="kw">desc</span>
+| <span class="kw">project</span> cuisine,
+    AvgPrepTime = <span class="fn">todouble</span>(AvgPrepTime),
+    AvgCookTime = <span class="fn">todouble</span>(AvgCookTime)
+| <span class="kw">render</span> <span class="fn">columnchart</span> kind=stacked</code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="ch">
+          <div class="dots"><span></span><span></span><span></span></div>Tile 5: The "Quick &amp; Good" Matrix (Scatter
+          Plot)
+        </div>
+        <pre><code><span class="cm">// Purpose: Find cuisines with low time and high ratings</span>
+<span class="fn">RecipesMV</span>
+| <span class="kw">summarize</span> <span class="fn">arg_max</span>(LastUpdated, *) <span class="kw">by</span> cuisine
+| <span class="kw">project</span>
+    cuisine,
+    AvgTotalTime = <span class="fn">todouble</span>(AvgTotalTime),
+    AvgRating = <span class="fn">todouble</span>(AvgRating),
+    TotalRecipes = <span class="fn">toint</span>(TotalRecipes)
+| <span class="kw">where</span> <span class="fn">isnotnull</span>(AvgTotalTime) <span class="kw">and</span> <span class="fn">isnotnull</span>(AvgRating)
+| <span class="kw">render</span> <span class="fn">scatterchart</span></code></pre>
+      </div>
+
+      <div class="cb">
+        <div class="ch">
+          <div class="dots"><span></span><span></span><span></span></div>Tile 6: Nutritional Macro Breakdown by Region
+          (Clustered Column)
+        </div>
+        <pre><code><span class="cm">// Purpose: Compare avg Proteins, Carbs, Fats across continents</span>
+<span class="fn">RecipesMV</span>
+| <span class="kw">summarize</span> <span class="fn">arg_max</span>(LastUpdated, *) <span class="kw">by</span> Country_State
+| <span class="kw">summarize</span>
+    AvgCarbs = <span class="fn">avg</span>(<span class="fn">todouble</span>(AvgCarbs)),
+    AvgProtein = <span class="fn">avg</span>(<span class="fn">todouble</span>(AvgProtein)),
+    AvgFat = <span class="fn">avg</span>(<span class="fn">todouble</span>(AvgFat))
+  <span class="kw">by</span> Contient
+| <span class="kw">render</span> <span class="fn">columnchart</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEST PRACTICES -->
+  <section id="bp">
+    <div class="con">
+      <span class="sl"><i class="fas fa-star"></i> Best Practices</span>
+      <h2 class="st">Best Practices</h2>
+      <p class="sd">Professional recommendations for production-grade real-time analytics pipelines.</p>
+      <div class="g2">
+        <div class="card">
+          <div class="ib" style="background:rgba(99,102,241,.15);color:#818cf8"><i class="fas fa-tags"></i></div>
+          <h4>Naming Conventions</h4>
+          <ul style="color:var(--tm);font-size:.85rem;margin-top:10px;padding-left:18px">
+            <li>Use snake_case for tables (raw_layer, recipe_table)</li>
+            <li>Use PascalCase for functions (FlattenRecipes) and MVs (RecipesMV)</li>
+            <li>Prefix workspace items with project code (RTA_)</li>
+            <li>Use descriptive names indicating data stage</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="ib" style="background:rgba(6,182,212,.15);color:#06b6d4"><i class="fas fa-th"></i></div>
+          <h4>Partitioning</h4>
+          <ul style="color:var(--tm);font-size:.85rem;margin-top:10px;padding-left:18px">
+            <li>Partition by high-cardinality columns like cuisine</li>
+            <li>Use ingestion_time() for time-based partitioning</li>
+            <li>Align partition strategy with common query filters</li>
+            <li>Monitor partition sizes via .show table extents</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="ib" style="background:rgba(16,185,129,.15);color:#10b981"><i class="fas fa-rocket"></i></div>
+          <h4>Query Optimization</h4>
+          <ul style="color:var(--tm);font-size:.85rem;margin-top:10px;padding-left:18px">
+            <li>Filter early with where clauses before aggregation</li>
+            <li>Use project to select only needed columns</li>
+            <li>Avoid using * in production queries</li>
+            <li>Leverage summarize with arg_max for latest records</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="ib" style="background:rgba(245,158,11,.15);color:#f59e0b"><i class="fas fa-layer-group"></i></div>
+          <h4>Materialized Views</h4>
+          <ul style="color:var(--tm);font-size:.85rem;margin-top:10px;padding-left:18px">
+            <li>Use backfill=true for initial historical data</li>
+            <li>Align aggregation granularity with dashboard needs</li>
+            <li>Monitor MV health with .show materialized-view</li>
+            <li>Create separate MVs for different perspectives</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TROUBLESHOOTING -->
+  <section id="ts" class="alt">
+    <div class="con">
+      <span class="sl"><i class="fas fa-wrench"></i> Troubleshooting</span>
+      <h2 class="st">Troubleshooting Guide</h2>
+      <p class="sd">Common issues and their solutions when working with the RTA pipeline.</p>
+      <div class="ti"><i class="fas fa-exclamation-triangle"></i>
+        <div>
+          <h4>Authentication Failure</h4>
+          <p>Ensure Event Hub connection string is valid and not expired. Verify SharedAccessKey permissions. For Entra
+            ID auth, check RBAC roles on the Eventhouse.</p>
+        </div>
+      </div>
+      <div class="ti"><i class="fas fa-exclamation-triangle"></i>
+        <div>
+          <h4>Connection Errors in Python Script</h4>
+          <p>Verify connection string includes EntityPath. Check network connectivity and firewall rules. The script
+            sends a test event first &mdash; if it fails, the connection string is likely incorrect.</p>
+        </div>
+      </div>
+      <div class="ti"><i class="fas fa-exclamation-triangle"></i>
+        <div>
+          <h4>Materialized View Refresh Delays</h4>
+          <p>MVs process incrementally &mdash; delays can occur during high ingestion. Use
+            <code>.show materialized-view RecipesMV</code> to check health. If unhealthy, try
+            <code>.alter materialized-view RecipesMV enable</code>.</p>
+        </div>
+      </div>
+      <div class="ti"><i class="fas fa-exclamation-triangle"></i>
+        <div>
+          <h4>Query Returns Empty Results</h4>
+          <p>Check if the update policy is enabled on recipe_table. Verify FlattenRecipes() function exists and returns
+            data. Ensure raw_layer has data with <code>raw_layer | take 5</code>.</p>
+        </div>
+      </div>
+      <div class="ti"><i class="fas fa-exclamation-triangle"></i>
+        <div>
+          <h4>Dashboard Not Refreshing</h4>
+          <p>Verify Real-Time Dashboard refresh rate is set to "Continuous". Check KQL Database is online. Ensure
+            RecipesMV materialized view is in a healthy state.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONCLUSION -->
+  <section id="conclusion">
+    <div class="con" style="text-align:center;max-width:800px">
+      <span class="sl"><i class="fas fa-flag-checkered"></i> Conclusion</span>
+      <h2 class="st" style="margin:0 auto 16px">End-to-End Pipeline Complete</h2>
+      <p style="color:var(--tm);font-size:1rem;line-height:1.8;margin-bottom:32px">This project demonstrates a complete
+        real-time analytics pipeline on Microsoft Fabric &mdash; from streaming 26,100+ US recipe records via a Python
+        producer into Azure Event Hub, processing through Fabric Eventstream into a KQL Database, applying automated
+        transformations via update policies, creating materialized views for optimized aggregations, configuring
+        Activator rules for proactive real-time alerts via Email and Teams, and visualizing live insights through an
+        interactive Real-Time Dashboard with 6 analytical tiles covering cuisine ratings, nutritional breakdowns, and
+        system traffic.</p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px">
+        <span class="tag" style="font-size:.85rem;padding:8px 16px"><i class="fas fa-check"
+            style="margin-right:6px;color:#10b981"></i>Python &rarr; Event Hub</span>
+        <span class="tag" style="font-size:.85rem;padding:8px 16px"><i class="fas fa-check"
+            style="margin-right:6px;color:#10b981"></i>Eventstream</span>
+        <span class="tag" style="font-size:.85rem;padding:8px 16px"><i class="fas fa-check"
+            style="margin-right:6px;color:#10b981"></i>Activators</span>
+        <span class="tag" style="font-size:.85rem;padding:8px 16px"><i class="fas fa-check"
+            style="margin-right:6px;color:#10b981"></i>KQL Database</span>
+        <span class="tag" style="font-size:.85rem;padding:8px 16px"><i class="fas fa-check"
+            style="margin-right:6px;color:#10b981"></i>Materialized Views</span>
+        <span class="tag" style="font-size:.85rem;padding:8px 16px"><i class="fas fa-check"
+            style="margin-right:6px;color:#10b981"></i>Real-Time Dashboard</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><i class="fas fa-bolt" style="margin-right:8px;color:var(--primary)"></i>Microsoft Fabric Real-Time Analytics
+      Pipeline Documentation</p>
+    <p style="margin-top:6px">Built by <strong>Nithin Alleboyina</strong> &bull; RTA_POC Workspace &bull; 2026</p>
+  </footer>
+
+  <script>
+    window.addEventListener('scroll', function () {
+      var n = document.querySelector('nav');
+      if (n) n.style.borderBottomColor = window.scrollY > 50 ? 'rgba(99,102,241,0.3)' : 'var(--border)';
+    });
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var t = document.querySelector(a.getAttribute('href'));
+        if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var nl = document.querySelector('.nl');
+        if (nl) nl.classList.remove('active');
+      });
+    });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.style.opacity = '1'; e.target.style.transform = 'translateY(0)'; }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.card,.an,.step,.ti,.cb,.img-box').forEach(function (el) {
+      el.style.opacity = '0'; el.style.transform = 'translateY(20px)';
+      el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      observer.observe(el);
+    });
+  </script>
+</body>
+
+</html>
